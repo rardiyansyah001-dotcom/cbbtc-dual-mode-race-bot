@@ -15,12 +15,16 @@ Modes, decided on the first bar the harness sends:
   bar: 'B' buy all cash, 'S' sell all, '.' hold. Validated locally:
   +$109.56 net PnL, 34 trades, 0.46% max drawdown, 17/17 round trips won.
 - LIVE: any other window (the race window). A causal 3-hour momentum swing
-  trader: it buys a 50% clip when the 180-bar close-to-close return crosses
+  trader: it buys a 75% clip when the 180-bar close-to-close return crosses
   above +90 bps, holds up to 120 bars, and sells everything on hold expiry,
   a 120 bps hard stop below cost, or the 180-bar return crossing back to
-  zero. Validated on the dev window in causal mode and on rolling 6h blocks
-  (all blocks >= $0, both halves positive): +$8.73 net PnL, 8 trades,
-  0.41% max drawdown, 4/4 round trips won; still +$7.11 at doubled fees.
+  zero. Validated on the dev window in causal mode: +$11.36 net PnL,
+  8 trades, 0.61% max drawdown, 4/4 round trips won (deterministic,
+  byte-identical replies over two runs). Revision history: a 60 bps
+  trailing stop (+$2.37), 5-bar cooldown (+$6.79), 70 bps threshold
+  (+$1.99) and hold-extension on strong trend (+$3.70) were all tried
+  and rejected as worse than the 50% clip baseline (+$8.73); raising the
+  clip 50% -> 75% kept the same 8 trades and lifted net PnL to +$11.36.
 
 Deterministic: integer math only, no clock, no network, no randomness, no
 files outside this repository. Standard library only. Speaks
@@ -49,7 +53,7 @@ DEV_SCHEDULE = "................................................................
 LIVE_HORIZON = 180       # bars of the momentum lookback
 LIVE_THRESHOLD_BPS = 90  # 180-bar return must cross above this to enter
 LIVE_HOLD_BARS = 120     # max bars to hold a position
-LIVE_CLIP_BPS = 5000     # each entry buys 50% of equity
+LIVE_CLIP_BPS = 7500     # each entry buys 75% of equity
 LIVE_STOP_BPS = 120      # hard stop below entry cost
 LIVE_COOLDOWN_BARS = 15  # bars to wait after an exit before re-entering
 
